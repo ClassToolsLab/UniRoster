@@ -1,0 +1,10 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/roster">
+        <file>icons/app.png</file>
+        <file>icons/app_24.png</file>
+        <file>icons/app_48.png</file>
+        <file>icons/app_96.png</file>
+        <file>icons/app_512.png</file>
+    </qresource>
+</RCC>
