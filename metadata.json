@@ -4,5 +4,5 @@
     "Version": "1.0.0",
     "Author": "ClassToolsLab",
     "Homepage": "https://github.com/ClassToolsLab/UniRoster",
-    "Desc": "Unified roster shared by other plugins"
+    "Desc": "统一名单管理，一份名单在各工具间共享"
 }

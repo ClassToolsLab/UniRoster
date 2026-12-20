@@ -1,6 +1,6 @@
 /**
  * @file rosterpage.h
- * @brief 统一名单页：自定义归类组 + 成员表 + JSON/CSV 导入导出。
+ * @brief 统一名单容器：以标签页承载多份名单，每份名单独立编辑。
  *
  * @author ClassToolsLab
  *
@@ -27,81 +27,59 @@
 #include "RosterCore/RosterDomain.h"
 
 #include <QDateTime>
+#include <QList>
 #include <QWidget>
 
 class QLabel;
-class QComboBox;
 class QFileSystemWatcher;
-class QLineEdit;
-class QListWidget;
-class QTableWidget;
 class QTabWidget;
 class QTimer;
 
+class RosterEditor;
+
+/// 多份名单的容器：每份名单一个标签页，各自维护独立的编辑模式。
 class RosterPage : public QWidget {
     Q_OBJECT
 public:
     explicit RosterPage(QWidget *parent = nullptr);
 
 private slots:
-    void onRosterChanged(int index);
     void onAddRoster();
     void onRenameRoster();
     void onRemoveRoster();
-    void onAddAttribute();
-    void onEditAttribute();
-    void onRemoveAttribute();
-    void onAddMember();
-    void onRemoveMember();
-    void onClearMembers();
-    void onSave();
-    void onReload();
     void onImportJson();
     void onExportJson();
     void onImportCsv();
     void onExportCsv();
-    void onTableEdited();
+    void onReload();
+    void onSave();
     void onExternalFileChanged();
-    // 小组管理
-    void onGroupSelected();
-    void onAddGroup();
-    void onRemoveGroup();
-    void onRenameGroup();
-    void onAddMembersToGroup();
-    void onRemoveMembersFromGroup();
-    void onAutoSplitGroups();
 
 private:
+    void buildUi();
     void loadFromDisk();
-    void reloadExternal();
-    void armWatcher();
-    void updateFileStamp();
-    bool confirmDiscardChanges();
-    void discardCurrentEdits();
-    void rebuildRosterCombo();
-    void applyCurrentRoster();
-    void syncCurrentRoster();
-    void rebuildAttributeList();
-    void rebuildTable();
-    void commitFromTable();
-    void mergeImported(const rt::Roster &incoming);
+    void rebuildTabs();
+    void appendEditor(const rt::Roster &roster);
+    /// 以某份名单为模板创建一份新名单（新的 id 与名称，成员 id 重新生成）。
+    void duplicateRoster(RosterEditor *source);
+    void clearEditors();
+
+    RosterEditor *currentEditor() const;
+    int currentIndex() const;
+
+    void syncAllToModel();
+    void updateTabTitle(int index);
+
     void scheduleSave();
     void persist();
     void setStatus(const QString &text);
 
-    // 小组相关
-    void ensureGroupsFromMembers();
-    void rebuildGroupList();
-    void rebuildGroupMembers();
-    QString currentGroupKey() const;
-    void appendGroup(const QString &key);
+    void loadFromDiskAndRefresh();
+    void markDirty();
 
-    rt::Roster m_roster;
     QList<rt::Roster> m_rosters;
-    int m_currentIndex = -1;
-    QComboBox *m_rosterCombo = nullptr;
-    QListWidget *m_attrList = nullptr;
-    QTableWidget *m_table = nullptr;
+    QList<RosterEditor *> m_editors;
+    QTabWidget *m_tabs = nullptr;
     QLabel *m_status = nullptr;
     QTimer *m_saveTimer = nullptr;
     QFileSystemWatcher *m_watcher = nullptr;
@@ -109,13 +87,6 @@ private:
     bool m_loading = false;
     bool m_dirty = false;
     bool m_pendingExternalReload = false;
-
-    // 小组管理控件
-    QTabWidget *m_rightTabs = nullptr;
-    QListWidget *m_groupList = nullptr;
-    QLineEdit *m_groupNameEdit = nullptr;
-    QListWidget *m_unassigned = nullptr;
-    QListWidget *m_assigned = nullptr;
 };
 
 #endif // ROSTERPAGE_H

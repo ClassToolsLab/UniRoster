@@ -30,11 +30,13 @@ include(../../deps/WECore/WECore.pri)
 
 SOURCES += \
     rosterplugin.cpp \
-    rosterpage.cpp
+    rosterpage.cpp \
+    rostereditor.cpp
 
 HEADERS += \
     rosterplugin.h \
-    rosterpage.h
+    rosterpage.h \
+    rostereditor.h
 
 RESOURCES += \
     resources.qrc
